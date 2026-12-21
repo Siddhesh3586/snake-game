@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SaanpDost — Snake Game | Seb khao, lamba bano</title>
+<meta name="description" content="SaanpDost — ek premium snake game: Classic, Deewar-paar aur Maze modes, golden bonus seb, speed levels, skins, high scores aur mobile swipe + D-pad controls. Sab kuch browser mein.">
+<meta property="og:title" content="SaanpDost — Snake Game">
+<meta property="og:description" content="Seb khao, lamba bano, deewar se bacho. Teen modes, golden bonus, high scores — phone aur keyboard dono pe.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0c1a12">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230c1a12'/%3E%3Cpath d='M12 44h24a8 8 0 0 0 0-16H24a8 8 0 0 1 0-16h18' fill='none' stroke='%23a3e635' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='48' cy='44' r='5' fill='%23f59e0b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+
+<header class="top reveal">
+  <a class="brand" href="#" aria-label="SaanpDost home">
+    <span class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><path d="M10 46h26a8 8 0 0 0 0-16H24a8 8 0 0 1 0-16h20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><circle cx="50" cy="46" r="5" fill="#f59e0b"/></svg>
+    </span>
+    <span class="brand-text">Saanp<b>Dost</b></span>
+  </a>
+  <div class="top-actions">
+    <button id="soundBtn" class="icon-btn" type="button" aria-pressed="true" aria-label="Awaaz on/off">🔊</button>
+    <span class="pill">100% browser game</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero reveal">
+    <p class="eyebrow">🐍 Arcade · teen modes · golden bonus</p>
+    <h1>Seb khao,<br><em>lamba bano.</em></h1>
+    <p class="sub">Purana wala saanp, naye premium andaaz mein. Deewar se bacho, khud ko mat kaato, aur golden seb aaye toh daud ke pakdo — woh sirf kuch second rukta hai.</p>
+  </section>
+
+  <section class="stats reveal" aria-label="Game stats">
+    <div class="stat"><span class="stat-label">Score</span><strong id="scoreVal">0</strong></div>
+    <div class="stat"><span class="stat-label">Best</span><strong id="bestVal">0</strong></div>
+    <div class="stat"><span class="stat-label">Lambai</span><strong id="lenVal">3</strong></div>
+    <div class="stat"><span class="stat-label">Level</span><strong id="levelVal">1</strong></div>
+    <div class="stat wide">
+      <span class="stat-label">Agla level <b id="levelHint">5 seb baaki</b></span>
+      <div class="bar" role="progressbar" aria-label="Agla level progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="levelBarWrap"><i id="levelBar"></i></div>
+    </div>
+  </section>
+
+  <section class="layout">
+    <div class="board-card reveal">
+      <div class="board-head">
+        <div class="mode-tabs" role="tablist" aria-label="Game mode">
+          <button type="button" class="mode-tab is-active" data-mode="classic" role="tab" aria-selected="true">Classic</button>
+          <button type="button" class="mode-tab" data-mode="wrap" role="tab" aria-selected="false">Deewar-paar</button>
+          <button type="button" class="mode-tab" data-mode="maze" role="tab" aria-selected="false">Maze</button>
+        </div>
+        <span id="modeHint" class="mode-hint">Deewar = game over</span>
+      </div>
+
+      <div class="board-wrap" id="boardWrap">
+        <canvas id="game" width="630" height="630" aria-label="Snake game board. Arrow keys ya swipe se khelo." role="img"></canvas>
+
+        <div class="overlay" id="overlay">
+          <div class="overlay-card">
+            <p class="overlay-emoji" id="overlayEmoji" aria-hidden="true">🐍</p>
+            <h2 id="overlayTitle">Tayyaar ho?</h2>
+            <p id="overlayText">Seb khao, score badhao. Arrow keys, WASD, swipe ya neeche wale buttons — jo easy lage.</p>
+            <p class="overlay-score" id="overlayScore" hidden></p>
+            <button id="startBtn" class="btn primary big" type="button">▶ Khel shuru karo</button>
+            <p class="overlay-note" id="overlayNote">Space = pause · R = restart</p>
+          </div>
+        </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+        <div class="bonus-timer" id="bonusTimer" hidden><span>⭐ Golden seb</span><div class="bar slim"><i id="bonusBar"></i></div></div>
+      </div>
+
+      <div class="controls">
+        <button id="pauseBtn" class="btn" type="button" disabled>⏸ Ruko</button>
+        <button id="restartBtn" class="btn" type="button">↻ Naya game</button>
+        <label class="speed-label" for="speedSel">Speed
+          <select id="speedSel">
+            <option value="slow">Aaram se</option>
+            <option value="normal" selected>Normal</option>
+            <option value="turbo">Turbo ⚡</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="dpad" aria-label="Direction buttons">
+        <span></span>
+        <button type="button" data-dir="up" aria-label="Upar">▲</button>
+        <span></span>
+        <button type="button" data-dir="left" aria-label="Baayein">◀</button>
+        <button type="button" data-dir="down" aria-label="Neeche">▼</button>
+        <button type="button" data-dir="right" aria-label="Daayein">▶</button>
+      </div>
+      <p class="hint">Phone pe board par <b>swipe</b> karo, ya D-pad dabao. Keyboard: <b>↑ ↓ ← →</b> / <b>WASD</b>, <b>Space</b> pause.</p>
+    </div>
+
+    <aside class="side">
+      <section class="card reveal" aria-labelledby="skinTitle">
+        <h2 id="skinTitle">🎨 Saanp ka rang</h2>
+        <div class="skins" id="skins">
+          <button type="button" class="skin is-active" data-skin="hara" aria-pressed="true"><i style="--c:#a3e635"></i>Hara</button>
+          <button type="button" class="skin" data-skin="sunehra" aria-pressed="false"><i style="--c:#fbbf24"></i>Sunehra</button>
+          <button type="button" class="skin" data-skin="gulabi" aria-pressed="false"><i style="--c:#fb7185"></i>Gulabi</button>
+          <button type="button" class="skin" data-skin="barf" aria-pressed="false"><i style="--c:#e7e5e4"></i>Barf</button>
+        </div>
+        <ul class="legend">
+          <li><span class="dot apple"></span> Laal seb <b>+10</b> · lambai +1</li>
+          <li><span class="dot gold"></span> Golden seb <b>+50</b> · sirf 6 second!</li>
+          <li><span class="dot wall"></span> Maze mode mein pathar = deewar</li>
+        </ul>
+      </section>
+
+      <section class="card reveal" aria-labelledby="scoreTitle">
+        <div class="card-head">
+          <h2 id="scoreTitle">🏆 Top scores</h2>
+          <button id="clearScores" class="btn small ghost" type="button">Saaf karo</button>
+        </div>
+        <ol class="scores" id="scoreList"></ol>
+        <p class="empty" id="scoreEmpty">Abhi koi score nahi. Pehla game khelo, naam yahin chamkega. ✨</p>
+        <p class="fine">Scores sirf tumhare browser (localStorage) mein save hote hain — koi server, koi login nahi.</p>
+      </section>
+
+      <section class="card reveal" aria-labelledby="howTitle">
+        <h2 id="howTitle">📜 Kaise khelein</h2>
+        <ol class="how">
+          <li><b>Classic:</b> deewar ya apni poonchh = game over.</li>
+          <li><b>Deewar-paar:</b> ek taraf se niklo, dusri taraf se aao.</li>
+          <li><b>Maze:</b> patharon ke beech se raasta banao.</li>
+          <li>Har <b>5 seb</b> pe level up — speed thodi badh jaati hai.</li>
+          <li>Har 5ve seb ke baad <b>golden seb</b> aata hai, 6 second ke liye.</li>
+        </ol>
+      </section>
+    </aside>
+  </section>
+
+  <footer class="foot reveal">
+    <p>SaanpDost · Seb khao, lamba bano 🐍 · Scores aur rang tumhare browser mein hi rehte hain.</p>
+  </footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
