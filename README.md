@@ -1,4 +1,4 @@
-# SaanpDost — Snake Game 🐍
+# Snake Arcade — Snake Game 🐍
 
 **Seb khao, lamba bano.** Purana wala saanp, naye premium andaaz mein — ek
 mobile-first arcade snake game jo poora browser mein chalta hai.
